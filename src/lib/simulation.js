@@ -372,6 +372,7 @@ const fallbackBranches = [
   }
 ];
 
+
 export function generateScenario(prompt) {
   const normalized = prompt.toLowerCase();
 
@@ -395,36 +396,16 @@ export function generateScenario(prompt) {
     children: branches
   };
 
-  const nodes = [root];
-  const edges = [];
-
-  function addChildren(parent, children, level) {
-    children.forEach((child, index) => {
-      const node = {
-        ...child,
-        id: `${parent.id}-child-${index}`,
-        level,
-        children: child.children || []
-      };
-
-      nodes.push(node);
-
-      edges.push({
-        id: `edge-${parent.id}-${node.id}`,
-        source: parent.id,
-        target: node.id
-      });
-
-      addChildren(node, node.children, level + 1);
-    });
-  }
-
-  addChildren(root, branches, 1);
-
-  return { nodes, edges };
+  // Initially, ONLY show the root node.
+  // All branches remain hidden until the user clicks.
+  return {
+    nodes: [root],
+    edges: []
+  };
 }
 
 export function expandScenario(node) {
+  // Only return the immediate children of the selected node.
   return (node.children || []).map((child, index) => ({
     ...child,
     id: `${node.id}-child-${index}`,
@@ -432,3 +413,4 @@ export function expandScenario(node) {
     children: child.children || []
   }));
 }
+

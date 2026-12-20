@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 import {
   ReactFlow,
@@ -24,6 +24,8 @@ const colors = {
   lifestyle: "#FBBF24",
   education: "#F472B6"
 };
+
+// GRAPH LAYOUT
 
 function layoutGraph(nodes, edges) {
   const graph = new dagre.graphlib.Graph();
@@ -64,6 +66,8 @@ function layoutGraph(nodes, edges) {
   });
 }
 
+// CUSTOM CONSEQUENCE NODE
+
 function ConsequenceNode({ data }) {
   const color = colors[data.category] || "#A78BFA";
 
@@ -83,6 +87,7 @@ function ConsequenceNode({ data }) {
         transition: "all 0.2s ease"
       }}
     >
+
       <Handle
         type="target"
         position={Position.Left}
@@ -133,6 +138,7 @@ function ConsequenceNode({ data }) {
           border: "2px solid #191927"
         }}
       />
+
     </div>
   );
 }
@@ -141,22 +147,29 @@ const nodeTypes = {
   consequence: ConsequenceNode
 };
 
+// MAIN GRAPH COMPONENT
+
 export default function ButterflyGraph({
   initialNodes,
   initialEdges,
   onSelect
 }) {
+
   const [nodes, setNodes, onNodesChange] =
     useNodesState([]);
 
   const [edges, setEdges, onEdgesChange] =
     useEdgesState([]);
 
+  // Calculate graph positions whenever nodes or edges change
+
+  const positionedNodes = useMemo(() => {
+    return layoutGraph(initialNodes, initialEdges);
+  }, [initialNodes, initialEdges]);
+
+  // Update graph nodes and edges
+
   useEffect(() => {
-    const positionedNodes = layoutGraph(
-      initialNodes,
-      initialEdges
-    );
 
     setNodes(
       positionedNodes.map(node => ({
@@ -180,8 +193,9 @@ export default function ButterflyGraph({
         }
       }))
     );
+
   }, [
-    initialNodes,
+    positionedNodes,
     initialEdges,
     onSelect,
     setNodes,
@@ -189,6 +203,7 @@ export default function ButterflyGraph({
   ]);
 
   return (
+
     <div
       style={{
         width: "100%",
@@ -198,19 +213,28 @@ export default function ButterflyGraph({
         background: "#0B0B14"
       }}
     >
+
       <ReactFlow
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
+
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{
+          padding: 0.2
+        }}
+
         minZoom={0.1}
         maxZoom={2}
         colorMode="dark"
-        proOptions={{ hideAttribution: true }}
+
+        proOptions={{
+          hideAttribution: true
+        }}
       >
+
         <Background
           color="#29293D"
           gap={25}
@@ -230,7 +254,10 @@ export default function ButterflyGraph({
             border: "1px solid #303044"
           }}
         />
+
       </ReactFlow>
+
+      {/* CATEGORY LEGEND */}
 
       <div
         style={{
@@ -247,9 +274,11 @@ export default function ButterflyGraph({
           pointerEvents: "none"
         }}
       >
+
         <strong>CONSEQUENCE CATEGORIES</strong>
 
         {Object.entries(colors).map(([name, color]) => (
+
           <div
             key={name}
             style={{
@@ -259,6 +288,7 @@ export default function ButterflyGraph({
               marginTop: 8
             }}
           >
+
             <span
               style={{
                 width: 8,
@@ -267,10 +297,15 @@ export default function ButterflyGraph({
                 background: color
               }}
             />
+
             {name.toUpperCase()}
+
           </div>
+
         ))}
+
       </div>
+
     </div>
   );
 }
