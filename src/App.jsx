@@ -30,29 +30,44 @@ export default function App() {
     setExpanded([]);
   }
 
-  function expandNode() {
-    if (!selected || expanded.includes(selected.id)) return;
+  
+function expandNode() {
+  if (!selected || expanded.includes(selected.id)) return;
 
-    const children = expandScenario(selected);
+  const children = expandScenario(selected);
 
-    if (!children.length) return;
+  if (!children.length) return;
+  const newNodes = [];
+  const newEdges = [];
 
-    setSimulation(current => ({
-      ...current,
-      nodes: [...current.nodes, ...children],
-      edges: [
-        ...current.edges,
-        ...children.map(child => ({
-          id: `edge-${selected.id}-${child.id}`,
-          source: selected.id,
-          target: child.id
-        }))
-      ]
-    }));
+  function addBranch(parent, childNodes) {
+    childNodes.forEach(child => {
+      newNodes.push(child);
 
-    setExpanded(old => [...old, selected.id]);
-    setSelected(null);
+      newEdges.push({
+        id: `edge-${parent.id}-${child.id}`,
+        source: parent.id,
+        target: child.id
+      });
+
+      if (child.children?.length) {
+        addBranch(child, expandScenario(child));
+      }
+    });
   }
+
+  addBranch(selected, children);
+
+  setSimulation(current => ({
+    ...current,
+    nodes: [...current.nodes, ...newNodes],
+    edges: [...current.edges, ...newEdges]
+  }));
+
+  setExpanded(old => [...old, selected.id]);
+  setSelected(null);
+}
+
 
   return (
     <main className="min-h-screen bg-[#0B0B14] text-white">

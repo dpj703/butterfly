@@ -16,7 +16,6 @@ import dagre from "@dagrejs/dagre";
 
 import "@xyflow/react/dist/style.css";
 
-// Category colors
 const colors = {
   initial: "#A78BFA",
   society: "#34D399",
@@ -26,7 +25,6 @@ const colors = {
   education: "#F472B6"
 };
 
-// Automatically organize graph nodes
 function layoutGraph(nodes, edges) {
   const graph = new dagre.graphlib.Graph();
 
@@ -35,7 +33,7 @@ function layoutGraph(nodes, edges) {
   graph.setGraph({
     rankdir: "LR",
     nodesep: 90,
-    ranksep: 150,
+    ranksep: 140,
     marginx: 50,
     marginy: 50
   });
@@ -66,10 +64,8 @@ function layoutGraph(nodes, edges) {
   });
 }
 
-// Custom consequence node
 function ConsequenceNode({ data }) {
-  const color =
-    colors[data.category] || "#A78BFA";
+  const color = colors[data.category] || "#A78BFA";
 
   return (
     <div
@@ -92,8 +88,6 @@ function ConsequenceNode({ data }) {
         position={Position.Left}
         style={{
           background: color,
-          width: 9,
-          height: 9,
           border: "2px solid #191927"
         }}
       />
@@ -136,8 +130,6 @@ function ConsequenceNode({ data }) {
         position={Position.Right}
         style={{
           background: color,
-          width: 9,
-          height: 9,
           border: "2px solid #191927"
         }}
       />
@@ -145,7 +137,6 @@ function ConsequenceNode({ data }) {
   );
 }
 
-// Register custom nodes
 const nodeTypes = {
   consequence: ConsequenceNode
 };
@@ -161,7 +152,6 @@ export default function ButterflyGraph({
   const [edges, setEdges, onEdgesChange] =
     useEdgesState([]);
 
-  // Update graph whenever a simulation changes
   useEffect(() => {
     const positionedNodes = layoutGraph(
       initialNodes,
@@ -187,10 +177,6 @@ export default function ButterflyGraph({
         style: {
           stroke: "#8B5CF6",
           strokeWidth: 2
-        },
-        labelStyle: {
-          fill: "#A78BFA",
-          fontSize: 10
         }
       }))
     );
@@ -212,62 +198,6 @@ export default function ButterflyGraph({
         background: "#0B0B14"
       }}
     >
-
-      {/* Category legend */}
-      <div
-        style={{
-          position: "absolute",
-          zIndex: 10,
-          top: 15,
-          left: 15,
-          background: "#191927",
-          border: "1px solid #303044",
-          padding: 15,
-          borderRadius: 12,
-          color: "white",
-          fontSize: 11
-        }}
-      >
-        <div
-          style={{
-            marginBottom: 10,
-            fontWeight: 700,
-            letterSpacing: 1
-          }}
-        >
-          CONSEQUENCE CATEGORIES
-        </div>
-
-        {Object.entries(colors).map(
-          ([name, color]) => (
-            <div
-              key={name}
-              style={{
-                display: "flex",
-                gap: 9,
-                alignItems: "center",
-                marginTop: 7
-              }}
-            >
-              <span
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: "50%",
-                  background: color,
-                  boxShadow: `0 0 8px ${color}`
-                }}
-              />
-
-              <span style={{ color: "#C4C4D4" }}>
-                {name.toUpperCase()}
-              </span>
-            </div>
-          )
-        )}
-      </div>
-
-      {/* Interactive graph */}
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -275,15 +205,11 @@ export default function ButterflyGraph({
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{
-          padding: 0.2
-        }}
-        minZoom={0.15}
+        fitViewOptions={{ padding: 0.2 }}
+        minZoom={0.1}
         maxZoom={2}
         colorMode="dark"
-        proOptions={{
-          hideAttribution: true
-        }}
+        proOptions={{ hideAttribution: true }}
       >
         <Background
           color="#29293D"
@@ -291,10 +217,7 @@ export default function ButterflyGraph({
           size={1}
         />
 
-        <Controls
-          position="bottom-right"
-          showInteractive={false}
-        />
+        <Controls position="bottom-right" />
 
         <MiniMap
           position="bottom-left"
@@ -307,8 +230,47 @@ export default function ButterflyGraph({
             border: "1px solid #303044"
           }}
         />
-
       </ReactFlow>
+
+      <div
+        style={{
+          position: "absolute",
+          zIndex: 10,
+          top: 15,
+          left: 15,
+          background: "#191927",
+          border: "1px solid #303044",
+          padding: 14,
+          borderRadius: 12,
+          color: "white",
+          fontSize: 10,
+          pointerEvents: "none"
+        }}
+      >
+        <strong>CONSEQUENCE CATEGORIES</strong>
+
+        {Object.entries(colors).map(([name, color]) => (
+          <div
+            key={name}
+            style={{
+              display: "flex",
+              gap: 8,
+              alignItems: "center",
+              marginTop: 8
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: color
+              }}
+            />
+            {name.toUpperCase()}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
